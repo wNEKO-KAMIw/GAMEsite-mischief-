@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>安全なブラクラ風デモ</title>
+<link rel="stylesheet" href="/css/GameStyle.css">
+</head>
+<body>
+  <div class="card" id="card">
+    <h1>ようこそ — ちょっとした「異変」をお試し</h1>
+    <p>このページは**安全な演出**でブラクラっぽさを再現します。動作が激しい場合は <strong>Escキー</strong> または「解除」ボタンで止めてください。</p>
+	<div class="actions">
+	  <button id="trigger">激しめ演出</button>
+	  <button class="secondary" id="soft">軽め演出</button>
+	  <button class="secondary" id="reset">解除</button>
+	  <button class="secondary" id="backTop">トップに戻る</button>
+	</div>
+
+
+    <div class="controls-bottom">
+      <button id="spawnText">文字増殖（安全）</button>
+      <button id="openWindows">ウィンドウ風ポップ</button>
+	   <button class="secondary" id="gifButton">GIFを表示</button>
+    </div>
+
+    <p style="margin-top:14px; font-size:0.9rem; color:#666;">
+      製作: ブラクラ風デモ — 実害はありません。公開/配布する際は必ず閲覧者の同意を取りましょう。
+    </p>
+  </div>
+
+  <div id="overlay"></div>
+</body>
+<script src="/js/game.js"></script>
+</html>

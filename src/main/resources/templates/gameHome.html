@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>激しめブラクラ風デモ</title>
+<link rel="stylesheet" href="GameStyle.css">
+<style>
+  /* オーバーレイと演出 */
+  #overlay { position:fixed; inset:0; z-index:9999; pointer-events:none; }
+  .shake { animation: crash-shake 0.08s infinite; }
+  @keyframes crash-shake {
+    0%{ transform:translate(0,0) } 
+    25%{ transform:translate(5px,-4px) rotate(-0.8deg) }
+    50%{ transform:translate(-5px,4px) rotate(0.8deg) } 
+    75%{ transform:translate(4px,5px) rotate(-0.6deg) }
+    100%{ transform:translate(0,0) }
+  }
+  .sprout { position:fixed; font-weight:700; pointer-events:none; z-index:800; user-select:none; }
+  .fullscreen-fake { font-size:4rem; color:red; display:flex; align-items:center; justify-content:center; position:fixed; inset:0; z-index:10000; background:black; }
+
+  /* Esc選択肢画面 */
+  .esc-choice {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    background: rgba(0,0,0,0.9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: red;
+    font-size: 2rem;
+    text-shadow: 0 0 10px red, 0 0 20px yellow;
+    animation: flashText 1s infinite;
+  }
+  @keyframes flashText {
+    0%,100% { color: red; }
+    50% { color: yellow; }
+  }
+  .esc-choice button {
+    margin: 15px;
+    padding: 15px 30px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(255,0,0,0.8);
+    animation: pulse 1s infinite alternate;
+    transition: transform 0.2s;
+  }
+  .esc-choice button:hover {
+    transform: scale(1.2) rotate(-2deg);
+  }
+  .esc-choice .btn-top {
+    background: linear-gradient(45deg, red, orange);
+    color: white;
+  }
+  .esc-choice .btn-game {
+    background: linear-gradient(45deg, yellow, gold);
+    color: black;
+  }
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+  }
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <h1></h1>
+    <p></p>
+  </div>
+
+  <div id="overlay"></div>
+
+<script>
+(() => {
+  const overlay = document.getElementById('overlay');
+  const card = document.getElementById('card');
+
+  let running = false;
+  let timers = [];
+  let spawned = 0;
+  const MAX_SPROUTS = 50;
+
+  function safeSetInterval(fn, ms){ const id = setInterval(fn, ms); timers.push(()=>clearInterval(id)); return id; }
+  function safeSetTimeout(fn, ms){ const id = setTimeout(fn, ms); timers.push(()=>clearTimeout(id)); return id; }
+  function stopAll(){
+    timers.forEach(fn=>{ try{fn();}catch(e){} });
+    timers = [];
+    running = false;
+    overlay.innerHTML = '';
+    document.body.classList.remove('shake');
+    card.classList.remove('glitchText');
+    document.querySelectorAll('.sprout, .fullscreen-fake, .esc-choice').forEach(n=>n.remove());
+    spawned = 0;
+    document.body.style.background = '';
+  }
+
+  function createSprout(){
+    if(spawned >= MAX_SPROUTS) return;
+    const s = document.createElement('div');
+    s.className = 'sprout';
+    s.style.left = Math.random()*90+'vw';
+    s.style.top = Math.random()*90+'vh';
+    s.style.fontSize = (10+Math.random()*28)+'px';
+    s.style.opacity = (0.4 + Math.random()*0.6);
+    s.textContent = ['ERROR','404','⚠','SYSTEM','!!!!!','ANOMALY'][Math.floor(Math.random()*6)];
+    overlay.appendChild(s);
+    spawned++;
+    safeSetTimeout(()=>s.remove(), 2000);
+  }
+
+  function spawnFullscreen(){
+    const fs = document.createElement('div');
+    fs.className = 'fullscreen-fake';
+    fs.textContent='SYSTEM ERROR';
+    overlay.appendChild(fs);
+    safeSetTimeout(()=>fs.remove(), 1500);
+  }
+
+  function startEffect(){
+    if(running) return;
+    running = true;
+
+    // 画面揺れ
+    document.body.classList.add('shake');
+    safeSetTimeout(()=>document.body.classList.remove('shake'), 2500);
+
+    // 背景高速点滅
+    const colors = ['#001122','#220000','#112200','#221100','#110022'];
+    let flash=0;
+    const flashInterval = setInterval(()=>{
+      flash++;
+      document.body.style.background = colors[Math.floor(Math.random()*colors.length)];
+      if(flash>=20){ clearInterval(flashInterval); document.body.style.background=''; }
+    }, 100);
+    timers.push(()=>clearInterval(flashInterval));
+
+    // 文字グリッチ
+    card.classList.add('glitchText');
+    card.querySelector('h1').setAttribute('data-text', card.querySelector('h1').textContent);
+
+    // 文字増殖（50回まで、2個同時）
+    let sprouts=0;
+    const sproutInterval = setInterval(()=>{
+      if(sprouts >= 50){ clearInterval(sproutInterval); return; }
+      createSprout(); createSprout();
+      sprouts+=2;
+    }, 120);
+    timers.push(()=>clearInterval(sproutInterval));
+
+    // フルスクリーン演出
+    safeSetTimeout(spawnFullscreen, 800);
+    safeSetTimeout(spawnFullscreen, 1600);
+
+    // 小ウィンドウ（演出簡略版）
+    for(let i=0;i<6;i++){
+      safeSetTimeout(()=>{ 
+        const w = document.createElement('div');
+        w.className='sprout';
+        w.style.left=Math.random()*80+'vw';
+        w.style.top=Math.random()*80+'vh';
+        w.style.color='yellow';
+        w.textContent='POP-UP!';
+        overlay.appendChild(w);
+        safeSetTimeout(()=>w.remove(), 1800);
+      }, i*150);
+    }
+
+    // 3秒後に自動遷移（必要なければコメントアウト）
+    safeSetTimeout(()=>{ window.location.href='/game'; }, 3000);
+  }
+
+  // Escキーで停止＋ボタン選択
+  window.addEventListener('keydown', (e)=>{ 
+    if(e.key==='Escape') {
+      stopAll();
+
+      const choice = document.createElement('div');
+      choice.className = 'esc-choice';
+
+      const msg = document.createElement('p');
+      msg.textContent = 'どちらに移動しますか？';
+      choice.appendChild(msg);
+
+      const btnTop = document.createElement('button');
+      btnTop.className = 'btn-top';
+      btnTop.textContent = 'トップ画面へ';
+      btnTop.onclick = () => { window.location.href = '/'; };
+
+      const btnGame = document.createElement('button');
+      btnGame.className = 'btn-game';
+      btnGame.textContent = '他の体験画面へ';
+      btnGame.onclick = () => { window.location.href = '/game'; };
+
+      choice.appendChild(btnTop);
+      choice.appendChild(btnGame);
+
+      document.body.appendChild(choice);
+    }
+  });
+
+  // 自動開始
+  window.addEventListener('load', startEffect);
+
+})();
+</script>
+</body>
+</html>

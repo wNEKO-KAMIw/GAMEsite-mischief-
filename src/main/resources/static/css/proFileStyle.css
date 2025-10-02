@@ -1,0 +1,115 @@
+@charset "UTF-8";/* 全体背景とフォント */
+body { font-family:"Noto Sans JP", sans-serif; background:#f0f0f0; text-align:center; margin:0; padding:0;}
+        .container { max-width:600px; margin:50px auto; padding:20px; background:white; border-radius:12px; box-shadow:0 4px 10px rgba(0,0,0,0.1);}
+        h1 { margin-bottom:30px; }
+        .item { margin:15px 0; font-size:18px; text-align:left;}
+        label { display:block; margin-bottom:5px; }
+        input, select, textarea { width:100%; padding:8px; font-size:16px; margin-bottom:15px; border-radius:6px; border:1px solid #ccc; }
+        .btn { padding:10px 20px; font-size:16px; border:none; border-radius:6px; cursor:pointer; }
+        .btn-primary { background-color:#007bff; color:white; }
+        .btn-secondary { background-color:#6c757d; color:white; }
+
+       /* 背景アニメーション */
+       body::before {
+           content: '';
+           position: absolute;
+           top: -50%;
+           left: -50%;
+           width: 200%;
+           height: 200%;
+           background: linear-gradient(45deg, #ff9800, #03a9f4, #f44336, #1e3c72);
+           background-size: 400% 400%;
+           animation: gradientMove 15s ease infinite;
+           z-index: -1;
+       }
+
+       @keyframes gradientMove {
+           0% { background-position: 0% 50%; }
+           50% { background-position: 100% 50%; }
+           100% { background-position: 0% 50%; }
+       }
+
+       h2 {
+           font-size: 2em;
+           text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+           margin-bottom: 20px;
+       }
+
+       /* フォームデザイン */
+       form {
+           display: flex;
+           flex-direction: column;
+           align-items: center;
+           gap: 12px;
+           background: rgba(0,0,0,0.3); /* 半透明背景 */
+           padding: 20px;
+           border-radius: 12px;
+           box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+           z-index: 1;
+       }
+
+       label {
+           display: flex;
+           flex-direction: column;
+           font-size: 1.1em;
+           width: 200px;
+       }
+
+       input[type="text"], input[type="password"] {
+           padding: 8px;
+           border-radius: 8px;
+           border: none;
+           font-size: 1em;
+           margin-top: 4px;
+       }
+
+       /* ボタン共通スタイル */
+       .btn-primary, .btn-secondary, .btn-logout {
+           padding: 12px 24px;
+           margin: 8px;
+           border: none;
+           border-radius: 12px;
+           font-size: 1.1em;
+           font-weight: bold;
+           cursor: pointer;
+           transition: all 0.3s ease;
+           box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+       }
+
+       .btn-primary {
+           background-color: #ff9800;
+           color: #fff;
+       }
+       .btn-primary:hover {
+           background-color: #e68900;
+       }
+
+       .btn-secondary {
+           background-color: #03a9f4;
+           color: #fff;
+       }
+       .btn-secondary:hover {
+           background-color: #0288d1;
+       }
+
+       /* リンクボタン対応 */
+       a.btn-secondary {
+           all: unset;
+           display: inline-block;
+           text-align: center;
+           padding: 12px 24px;
+       }
+
+       /* レスポンシブ対応 */
+       @media (max-width: 600px) {
+           h2 {
+               font-size: 1.5em;
+           }
+           label {
+               width: 150px;
+           }
+           .btn-primary, .btn-secondary {
+               font-size: 1em;
+               padding: 10px 20px;
+           }
+       }
